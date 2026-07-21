@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080a">
+  <title>CipherDrop — Confidential Intake</title>
+  <style>
+    :root { --bg:#07080a; --text:#fff; --muted:#9c9c9d; --line:rgba(255,255,255,.12); --crimson:#ff2f3a; --coral:#ff6b4a; --amber:#ffb347; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    body { min-height:100vh; overflow-x:hidden; }
+    button,textarea { font:inherit; }
+    .shell { position:relative; min-height:100vh; display:flex; flex-direction:column; padding:32px clamp(24px,5vw,76px); isolation:isolate; overflow:hidden; }
+    .aurora { position:absolute; inset:0; z-index:-2; overflow:hidden; pointer-events:none; }
+    .blade { position:absolute; border-radius:50%; filter:blur(110px); opacity:.22; mix-blend-mode:screen; animation:drift 19s ease-in-out infinite alternate; }
+    .b1 { width:50vw; height:34vw; top:-18%; right:-8%; background:linear-gradient(135deg,var(--crimson),var(--coral) 58%,transparent 82%); transform:rotate(-15deg); }
+    .b2 { width:46vw; height:34vw; left:-14%; bottom:-16%; background:linear-gradient(135deg,var(--amber),var(--coral) 58%,transparent 84%); animation-duration:22s; }
+    .b3 { width:31vw; height:26vw; left:40%; top:34%; background:var(--crimson); opacity:.09; animation-duration:16s; }
+    .grain { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.1; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); mask-image:radial-gradient(circle at center,#000,transparent 82%); }
+    @keyframes drift { from { transform:translate3d(0,0,0) rotate(-12deg) scale(1); } to { transform:translate3d(5%,7%,0) rotate(-6deg) scale(1.13); } }
+    @keyframes rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+    @keyframes pulse { 50% { opacity:.45; box-shadow:0 0 0 5px rgba(255,179,71,.08); } }
+    .glass { background:rgba(255,255,255,.035); border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.05); backdrop-filter:blur(24px); }
+    .nav { align-self:center; height:44px; display:flex; align-items:center; gap:11px; padding:0 16px; border-radius:999px; }
+    .mark { width:12px; height:12px; background:#fff; transform:rotate(45deg); }
+    .brand { font-size:14px; font-weight:650; letter-spacing:-.02em; }
+    .divider { width:1px; height:15px; background:var(--line); margin:0 2px; }
+    .status { display:flex; align-items:center; gap:7px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.035); padding:5px 9px; border-radius:999px; color:#c4c4c5; font:10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.09em; }
+    .dot { width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulse 2.2s ease-in-out infinite; }
+    main { width:min(1200px,100%); margin:auto; display:grid; grid-template-columns:minmax(0,1.03fr) minmax(420px,.97fr); gap:clamp(54px,8vw,112px); align-items:center; padding:72px 0 56px; }
+    .copy { animation:rise .75s ease-out both; }
+    .eyebrow { color:#b2b2b3; font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.21em; text-transform:uppercase; margin-bottom:25px; }
+    h1 { margin:0; max-width:680px; font-size:clamp(46px,5.1vw,72px); line-height:1.02; letter-spacing:-.055em; font-weight:650; }
+    .accent { background:linear-gradient(90deg,var(--amber),var(--coral) 57%,var(--crimson)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .lede { color:#b1b1b2; font-size:18px; line-height:1.65; max-width:560px; margin:27px 0 35px; }
+    .keycap { display:inline-flex; align-items:center; gap:10px; border:0; border-radius:10px; padding:14px 20px; background:#ececec; color:#252629; font-size:14px; font-weight:650; box-shadow:0 0 0 2px #000,0 0 18px rgba(255,255,255,.15),inset 0 1px #fff,inset 0 -2px rgba(0,0,0,.18),0 7px 0 #8e8e8e; cursor:pointer; transition:transform .16s,box-shadow .16s; }
+    .keycap:hover { transform:translateY(2px); box-shadow:0 0 0 2px #000,0 0 18px rgba(255,255,255,.17),inset 0 1px #fff,inset 0 -2px rgba(0,0,0,.16),0 5px 0 #8e8e8e; }
+    .keycap svg { width:17px; height:17px; }
+    .card { border-radius:18px; padding:29px; animation:rise .82s .12s ease-out both; }
+    .window { display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; }
+    .lights { display:flex; gap:7px; }
+    .lights i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.12); }
+    .session { color:#77777a; font:10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    label { display:block; color:#a4a4a6; margin-bottom:12px; font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    textarea { width:100%; height:162px; resize:none; border-radius:11px; border:1px solid rgba(255,255,255,.08); padding:15px; color:#dedede; background:rgba(0,0,0,.33); outline:none; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; transition:border .2s; }
+    textarea:focus { border-color:rgba(255,179,71,.34); }
+    textarea::placeholder { color:#59595c; }
+    .seal { width:100%; margin-top:13px; display:flex; justify-content:center; align-items:center; gap:9px; padding:13px; border:1px solid var(--line); border-radius:10px; color:#f1f1f1; background:rgba(255,255,255,.04); cursor:pointer; transition:background .2s,border .2s; }
+    .seal:hover { background:rgba(255,255,255,.08); border-color:rgba(255,179,71,.28); }
+    .seal svg { width:16px; height:16px; }
+    .cues { display:grid; gap:12px; padding:22px 0 0; margin-top:21px; border-top:1px solid rgba(255,255,255,.07); }
+    .cue { display:flex; align-items:center; gap:10px; color:#a9a9aa; font-size:12px; }
+    .cue svg { width:15px; height:15px; color:var(--amber); }
+    .warning { margin-top:20px; padding:11px 12px; border-radius:9px; color:#bebec0; border:1px solid rgba(255,107,74,.18); background:rgba(255,47,58,.07); font-size:11px; }
+    footer { width:min(1200px,100%); margin:0 auto; padding:23px 0 0; border-top:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; align-items:center; gap:20px; color:#727275; font:10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; }
+    .proofs { display:flex; gap:25px; flex-wrap:wrap; }
+    .proof { display:flex; align-items:center; gap:8px; }
+    .proof svg { width:14px; height:14px; }
+    @media (max-width:900px) { main { grid-template-columns:1fr; padding-top:90px; } .copy { text-align:center; display:flex; flex-direction:column; align-items:center; } .card { max-width:560px; width:100%; margin:auto; } footer { flex-direction:column; } .proofs { justify-content:center; } }
+    @media (max-width:560px) { .shell { padding:22px 18px; } main { padding-bottom:38px; } .status { display:none; } h1 { font-size:42px; } .card { padding:22px; } .proofs { gap:13px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="aurora"><div class="blade b1"></div><div class="blade b2"></div><div class="blade b3"></div></div><div class="grain"></div>
+    <nav class="nav glass" aria-label="Product identity"><span class="mark"></span><span class="brand">CipherDrop</span><span class="divider"></span><span class="status"><span class="dot"></span>Synclave Hosted App</span></nav>
+    <main>
+      <section class="copy">
+        <div class="eyebrow">Confidential intake</div>
+        <h1>Send the <span class="accent">sensitive part.</span><br>Keep the rest outside.</h1>
+        <p class="lede">A clean intake surface for security reports that belong inside confidential compute.</p>
+        <button class="keycap" type="button" onclick="document.querySelector('textarea').focus()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.4c0 4.4 3 8.4 7.5 9.6 4.5-1.2 7.5-5.2 7.5-9.6V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          Open secure intake
+        </button>
+      </section>
+      <section class="card glass" aria-label="Demo confidential intake form">
+        <div class="window"><span class="lights"><i></i><i></i><i></i></span><span class="session">DEMO_SESSION / 01</span></div>
+        <label for="report">Incident report details</label>
+        <textarea id="report" placeholder="Describe a sample security finding…"></textarea>
+        <button class="seal" type="button" id="seal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Seal demo report</span>
+        </button>
+        <div class="cues">
+          <div class="cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>Designed for confidential workloads</div>
+          <div class="cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.4c0 4.4 3 8.4 7.5 9.6 4.5-1.2 7.5-5.2 7.5-9.6V6L12 3Z"/></svg>Deployment evidence available from Synclave</div>
+          <div class="cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v4H8zM5 9h14v10H5z"/><path d="M9 13h6M9 16h4"/></svg>No data is submitted by this demo</div>
+        </div>
+        <div class="warning">Demo interface — do not submit real secrets.</div>
+      </section>
+    </main>
+    <footer>
+      <div class="proofs">
+        <span class="proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 12 3 3 7-7"/><circle cx="12" cy="12" r="9"/></svg>Source recorded</span>
+        <span class="proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>Build isolated</span>
+        <span class="proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M7 5l2 3M17 5l-2 3M5 10h14v9H5z"/></svg>Attestation-ready</span>
+      </div>
+      <span>Demo / 2026</span>
+    </footer>
+  </div>
+  <script>
+    const seal = document.querySelector('#seal');
+    seal.addEventListener('click', () => {
+      seal.querySelector('span').textContent = 'Demo sealed locally';
+      seal.style.borderColor = 'rgba(255,179,71,.42)';
+      setTimeout(() => { seal.querySelector('span').textContent = 'Seal demo report'; seal.style.borderColor = ''; }, 1800);
+    });
+  </script>
+</body>
+</html>
